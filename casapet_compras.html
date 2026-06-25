@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Casa Pet Compras">
+<meta name="theme-color" content="#1D9E75">
+<title>Casa Pet do Rafa — Compras</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; color: #1a1a1a; min-height: 100vh; }
+
+#app { max-width: 480px; margin: 0 auto; background: #fff; min-height: 100vh; padding-bottom: 80px; }
+
+.topbar {
+  background: #1D9E75; color: #fff;
+  padding: 48px 16px 12px;
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-title { font-size: 17px; font-weight: 600; }
+.topbar-sub { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+
+.nav-tabs {
+  display: flex;
+  background: #fff;
+  border-bottom: 1px solid #e8e8e8;
+  overflow-x: auto; scrollbar-width: none;
+  position: sticky; top: 74px; z-index: 99;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-tab {
+  padding: 12px 14px; font-size: 12px; font-weight: 500;
+  color: #888; border: none; background: none;
+  cursor: pointer; white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s; display: flex; align-items: center; gap: 5px;
+}
+.nav-tab.active { color: #1D9E75; border-bottom-color: #1D9E75; }
+
+.section { padding: 16px; }
+
+.search-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+.search-bar input {
+  flex: 1; padding: 10px 14px; font-size: 14px;
+  border-radius: 10px; border: 1px solid #e0e0e0;
+  background: #f8f8f8; color: #1a1a1a; outline: none;
+}
+.search-bar input:focus { border-color: #1D9E75; background: #fff; }
+.btn-icon {
+  width: 42px; height: 42px; border-radius: 10px;
+  border: 1px solid #e0e0e0; background: #fff;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: #555; font-size: 19px;
+}
+
+.card {
+  background: #fff; border: 1px solid #efefef;
+  border-radius: 14px; padding: 14px 16px;
+  margin-bottom: 10px; cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  transition: box-shadow 0.15s;
+}
+.card:active { box-shadow: none; }
+.card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.card-title { font-size: 14px; font-weight: 600; color: #1a1a1a; flex: 1; margin-right: 8px; line-height: 1.3; }
+.badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 500; white-space: nowrap; }
+.badge-cat { background: #E1F5EE; color: #0F6E56; }
+.card-meta { display: flex; gap: 14px; flex-wrap: wrap; }
+.meta-item { font-size: 11px; color: #999; margin-bottom: 2px; }
+.meta-val { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+
+.fab {
+  position: fixed; bottom: 24px; right: 20px;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: #1D9E75; color: #fff; border: none;
+  font-size: 26px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgba(29,158,117,0.4); z-index: 200;
+}
+
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  z-index: 300; display: none; align-items: flex-end; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: #fff; border-radius: 20px 20px 0 0;
+  width: 100%; max-height: 90vh; overflow-y: auto;
+  padding: 20px 20px 40px;
+}
+.modal-handle { width: 36px; height: 4px; background: #ddd; border-radius: 2px; margin: 0 auto 18px; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.modal-title { font-size: 17px; font-weight: 600; }
+.btn-close { background: #f2f2f2; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; color: #555; }
+
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 12px; color: #888; margin-bottom: 6px; display: block; font-weight: 500; }
+.form-input, .form-select {
+  width: 100%; padding: 12px 14px; font-size: 15px;
+  border-radius: 10px; border: 1px solid #e0e0e0;
+  background: #f8f8f8; color: #1a1a1a; outline: none;
+  -webkit-appearance: none;
+}
+.form-input:focus, .form-select:focus { border-color: #1D9E75; background: #fff; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.btn-primary {
+  width: 100%; padding: 14px; background: #1D9E75; color: #fff;
+  border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.btn-primary:active { opacity: 0.85; }
+.btn-secondary {
+  width: 100%; padding: 13px; background: #f5f5f5; color: #555;
+  border: none; border-radius: 12px; font-size: 14px; cursor: pointer; margin-top: 10px;
+}
+
+.upload-zone {
+  border: 2px dashed #c8e6c9; border-radius: 14px;
+  padding: 36px 16px; text-align: center; cursor: pointer;
+  margin-bottom: 16px; background: #f8fffe; transition: border-color 0.15s;
+}
+.upload-zone:active { border-color: #1D9E75; }
+.upload-icon { font-size: 40px; color: #1D9E75; margin-bottom: 10px; }
+.upload-text { font-size: 15px; font-weight: 500; color: #333; }
+.upload-sub { font-size: 12px; color: #999; margin-top: 6px; }
+
+.ai-result { background: #E1F5EE; border-radius: 12px; padding: 14px; margin-bottom: 16px; display: none; }
+.ai-result.show { display: block; }
+.ai-tag { font-size: 12px; font-weight: 600; color: #0F6E56; margin-bottom: 10px; display: flex; align-items: center; gap: 5px; }
+.ai-field { font-size: 13px; color: #085041; margin-bottom: 5px; }
+
+.loading-dots { display: none; justify-content: center; gap: 6px; padding: 24px 0; }
+.loading-dots.show { display: flex; }
+.dot { width: 8px; height: 8px; background: #1D9E75; border-radius: 50%; animation: bounce 0.9s infinite; }
+.dot:nth-child(2) { animation-delay: 0.15s; }
+.dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-9px)} }
+
+.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.stat-card { background: #f5f5f0; border-radius: 12px; padding: 14px; }
+.stat-label { font-size: 11px; color: #999; margin-bottom: 4px; }
+.stat-val { font-size: 22px; font-weight: 700; color: #1a1a1a; }
+
+.hist-item { padding: 11px 0; border-bottom: 1px solid #f0f0f0; }
+.hist-item:last-child { border-bottom: none; }
+.hist-top { display: flex; justify-content: space-between; }
+.hist-date { font-size: 12px; color: #999; }
+.hist-price { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+.hist-note { font-size: 12px; color: #aaa; margin-top: 2px; }
+
+.pedido-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f5f5f5; }
+.pedido-check { width: 22px; height: 22px; accent-color: #1D9E75; cursor: pointer; flex-shrink: 0; }
+.pedido-info { flex: 1; min-width: 0; }
+.pedido-name { font-size: 13px; font-weight: 500; color: #1a1a1a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pedido-forn { font-size: 11px; color: #999; margin-top: 2px; }
+.pedido-qty { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.qty-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #e0e0e0; background: #fff; cursor: pointer; font-size: 18px; color: #333; display: flex; align-items: center; justify-content: center; }
+.qty-val { font-size: 14px; font-weight: 600; min-width: 22px; text-align: center; }
+
+.wpp-box { background: #e8f5e9; border-radius: 12px; padding: 14px; margin-top: 14px; font-size: 13px; white-space: pre-wrap; line-height: 1.65; display: none; color: #1a3320; }
+.wpp-box.show { display: block; }
+.btn-wpp { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 13px; background: #25D366; color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+
+.empty-state { text-align: center; padding: 48px 20px; color: #aaa; font-size: 14px; }
+.empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+.tag-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.tag { padding: 6px 14px; border-radius: 20px; font-size: 13px; cursor: pointer; border: 1px solid #e0e0e0; background: #fff; color: #888; }
+.tag.active { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+
+.forn-card { background: #fff; border: 1px solid #efefef; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.forn-avatar { width: 44px; height: 44px; border-radius: 50%; background: #E1F5EE; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: #0F6E56; flex-shrink: 0; }
+.forn-header { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.forn-name { font-size: 14px; font-weight: 600; }
+.forn-vendedor { font-size: 12px; color: #999; margin-top: 2px; }
+.forn-meta { display: flex; gap: 14px; flex-wrap: wrap; }
+.section-title { font-size: 11px; font-weight: 700; color: #aaa; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; margin-top: 4px; }
+
+input[type="file"] { display: none; }
+
+.toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: #1a1a1a; color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 13px; z-index: 999; opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-title">🐾 Casa Pet do Rafa</div>
+    <div class="topbar-sub">Gestão de compras</div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('produtos')"><i class="ti ti-package"></i> Produtos</button>
+    <button class="nav-tab" onclick="showTab('fornecedores')"><i class="ti ti-building-store"></i> Fornecedores</button>
+    <button class="nav-tab" onclick="showTab('nota')"><i class="ti ti-file-invoice"></i> Nota fiscal</button>
+    <button class="nav-tab" onclick="showTab('pedido')"><i class="ti ti-shopping-cart"></i> Pedido</button>
+  </div>
+
+  <div id="tab-produtos" class="section">
+    <div class="search-bar">
+      <input type="text" placeholder="Buscar produto..." oninput="filtrarProdutos(this.value)">
+      <button class="btn-icon" onclick="abrirModalProduto()"><i class="ti ti-plus"></i></button>
+    </div>
+    <div class="tag-row" id="tag-cats"><button class="tag active" onclick="filtrarCat(this,'')">Todos</button></div>
+    <div id="lista-produtos"></div>
+  </div>
+
+  <div id="tab-fornecedores" class="section" style="display:none">
+    <div class="search-bar">
+      <input type="text" placeholder="Buscar fornecedor..." oninput="filtrarFornecedores(this.value)">
+      <button class="btn-icon" onclick="abrirModalFornecedor()"><i class="ti ti-plus"></i></button>
+    </div>
+    <div id="lista-fornecedores"></div>
+  </div>
+
+  <div id="tab-nota" class="section" style="display:none">
+    <p style="font-size:14px;color:#888;margin-bottom:18px;line-height:1.5">Envie a foto ou PDF da nota fiscal. A IA extrai os dados automaticamente.</p>
+    <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+      <div class="upload-icon"><i class="ti ti-camera-up"></i></div>
+      <div class="upload-text">Toque para enviar a nota</div>
+      <div class="upload-sub">Foto da nota ou arquivo PDF</div>
+    </div>
+    <input type="file" id="file-input" accept="image/*,.pdf" onchange="processarNota(this)">
+    <div class="loading-dots" id="loading-nota"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="ai-result" id="ai-result">
+      <div class="ai-tag"><i class="ti ti-sparkles"></i> Dados extraídos pela IA</div>
+      <div id="ai-campos"></div>
+      <button class="btn-primary" style="margin-top:14px" onclick="confirmarNota()">Confirmar e salvar</button>
+      <button class="btn-secondary" onclick="editarNota()">Editar antes de salvar</button>
+    </div>
+    <div style="margin-top:24px;padding-top:18px;border-top:1px solid #f0f0f0">
+      <div class="section-title">Ou adicione manualmente</div>
+      <button class="btn-secondary" onclick="showTab('produtos');abrirModalProduto()">+ Novo produto manualmente</button>
+    </div>
+  </div>
+
+  <div id="tab-pedido" class="section" style="display:none">
+    <p style="font-size:14px;color:#888;margin-bottom:14px;line-height:1.5">Selecione os produtos que precisa pedir e a quantidade.</p>
+    <div class="search-bar">
+      <input type="text" placeholder="Buscar produto..." oninput="filtrarPedido(this.value)">
+    </div>
+    <div id="lista-pedido"></div>
+    <button class="btn-primary" style="margin-top:16px" onclick="gerarPedido()"><i class="ti ti-list-check"></i> Gerar lista para WhatsApp</button>
+    <div class="wpp-box" id="wpp-box"></div>
+    <button class="btn-wpp" id="btn-wpp" style="display:none" onclick="copiarPedido()"><i class="ti ti-copy"></i> Copiar lista</button>
+  </div>
+</div>
+
+<button class="fab" id="fab-btn" onclick="fabAction()"><i class="ti ti-plus"></i></button>
+<div class="toast" id="toast"></div>
+
+<!-- MODAL PRODUTO -->
+<div class="modal-overlay" id="modal-produto">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-header">
+    <span class="modal-title" id="modal-prod-titulo">Novo produto</span>
+    <button class="btn-close" onclick="fecharModal('modal-produto')"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="form-group"><label class="form-label">Nome do produto</label><input class="form-input" id="prod-nome" placeholder="Ex: Ração Premier Adulto 15kg"></div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Categoria</label><input class="form-input" id="prod-cat" placeholder="Ex: Ração"></div>
+    <div class="form-group"><label class="form-label">Fornecedor</label><select class="form-select" id="prod-forn"></select></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Último preço (R$)</label><input class="form-input" id="prod-preco" type="number" step="0.01" placeholder="0,00"></div>
+    <div class="form-group"><label class="form-label">Qtd em estoque</label><input class="form-input" id="prod-qtd" type="number" placeholder="0"></div>
+  </div>
+  <div class="form-group"><label class="form-label">Data da última compra</label><input class="form-input" id="prod-data" type="date"></div>
+  <div class="form-group"><label class="form-label">Observações</label><input class="form-input" id="prod-obs" placeholder="Opcional"></div>
+  <button class="btn-primary" onclick="salvarProduto()">Salvar produto</button>
+  <button class="btn-secondary" onclick="fecharModal('modal-produto')">Cancelar</button>
+</div>
+</div>
+
+<!-- MODAL FORNECEDOR -->
+<div class="modal-overlay" id="modal-fornecedor">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-header">
+    <span class="modal-title" id="modal-forn-titulo">Novo fornecedor</span>
+    <button class="btn-close" onclick="fecharModal('modal-fornecedor')"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="form-group"><label class="form-label">Nome da empresa</label><input class="form-input" id="forn-nome" placeholder="Ex: Distribuidora PetMax"></div>
+  <div class="form-group"><label class="form-label">Nome do vendedor</label><input class="form-input" id="forn-vendedor" placeholder="Ex: João Silva"></div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">WhatsApp</label><input class="form-input" id="forn-wpp" placeholder="(48) 99999-9999"></div>
+    <div class="form-group"><label class="form-label">Telefone fixo</label><input class="form-input" id="forn-tel" placeholder="(48) 3333-3333"></div>
+  </div>
+  <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="forn-email" placeholder="email@fornecedor.com.br"></div>
+  <div class="form-group"><label class="form-label">CNPJ</label><input class="form-input" id="forn-cnpj" placeholder="00.000.000/0001-00"></div>
+  <div class="form-group"><label class="form-label">Observações / condições</label><input class="form-input" id="forn-obs" placeholder="Ex: Pedido mínimo R$300, entrega 3 dias"></div>
+  <button class="btn-primary" onclick="salvarFornecedor()">Salvar fornecedor</button>
+  <button class="btn-secondary" onclick="fecharModal('modal-fornecedor')">Cancelar</button>
+</div>
+</div>
+
+<!-- MODAL DETALHE PRODUTO -->
+<div class="modal-overlay" id="modal-detalhe">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-header">
+    <span class="modal-title" id="det-nome" style="font-size:15px;flex:1;margin-right:10px;line-height:1.3">Produto</span>
+    <button class="btn-close" onclick="fecharModal('modal-detalhe')"><i class="ti ti-x"></i></button>
+  </div>
+  <div id="det-conteudo"></div>
+  <button class="btn-secondary" onclick="editarProdutoAtual()"><i class="ti ti-edit"></i> Editar produto</button>
+  <div id="excluir-confirmacao" style="display:none;margin-top:10px;background:#fff3f3;border:1px solid #f7c1c1;border-radius:12px;padding:14px;text-align:center">
+    <p style="font-size:14px;color:#A32D2D;margin-bottom:12px;font-weight:500">Tem certeza que quer excluir este produto?</p>
+    <div style="display:flex;gap:8px">
+      <button onclick="cancelarExclusao()" style="flex:1;padding:11px;border-radius:10px;border:1px solid #e0e0e0;background:#fff;font-size:14px;cursor:pointer;color:#555">Cancelar</button>
+      <button onclick="confirmarExclusao()" style="flex:1;padding:11px;border-radius:10px;border:none;background:#A32D2D;color:#fff;font-size:14px;font-weight:600;cursor:pointer">Sim, excluir</button>
+    </div>
+  </div>
+  <button class="btn-secondary" id="btn-excluir" style="margin-top:8px;color:#A32D2D" onclick="pedirConfirmacaoExclusao()"><i class="ti ti-trash"></i> Excluir produto</button>
+</div>
+</div>
+
+<!-- MODAL DETALHE FORNECEDOR -->
+<div class="modal-overlay" id="modal-det-forn">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-header">
+    <span class="modal-title" id="det-forn-nome">Fornecedor</span>
+    <button class="btn-close" onclick="fecharModal('modal-det-forn')"><i class="ti ti-x"></i></button>
+  </div>
+  <div id="det-forn-conteudo"></div>
+  <button class="btn-secondary" onclick="editarFornecedorAtual()"><i class="ti ti-edit"></i> Editar fornecedor</button>
+</div>
+</div>
+
+<script>
+const SK_PROD = 'casapet_produtos_v2';
+const SK_FORN = 'casapet_fornecedores_v2';
+let produtos = [], fornecedores = [], catAtiva = '';
+let prodEditId = null, fornEditId = null, detProdId = null, detFornId = null;
+let pedidoQtds = {}, pedidoSel = {}, notaDados = null;
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function uid() { return 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2,7); }
+
+function getDemoForn() {
+  return [
+    { id:'f1', nome:'Distribuidora PetMax', vendedor:'João Silva', wpp:'(48) 99901-2345', tel:'(48) 3333-1111', email:'joao@petmax.com.br', cnpj:'12.345.678/0001-90', obs:'Pedido mínimo R$300 • Entrega em 2 dias', historico:[{data:'2026-05-10',valor:1240,nota:'NF-1032'},{data:'2026-03-22',valor:890,nota:'NF-987'}] },
+    { id:'f2', nome:'Agropet Distribuidora', vendedor:'Maria Souza', wpp:'(48) 99802-5678', tel:'(48) 3444-2222', email:'maria@agropet.com.br', cnpj:'98.765.432/0001-10', obs:'Prazo 30/60 dias • Frete grátis acima R$500', historico:[{data:'2026-04-15',valor:560,nota:'NF-441'}] },
+    { id:'f3', nome:'VetSupply LTDA', vendedor:'Carlos Melo', wpp:'(48) 99703-9012', tel:'', email:'carlos@vetsupply.com.br', cnpj:'11.222.333/0001-55', obs:'Apenas produtos veterinários', historico:[{data:'2026-06-01',valor:380,nota:'NF-215'}] }
+  ];
+}
+function getDemoData() {
+  return [
+    { id:'p1', nome:'Ração Premier Adulto 15kg', cat:'Ração', forn:'f1', preco:189.90, qtd:12, data:'2026-05-10', obs:'', historico:[{data:'2026-05-10',preco:189.90,forn:'f1'},{data:'2026-02-14',preco:179.90,forn:'f1'}] },
+    { id:'p2', nome:'Ração Royal Canin Gatos 4kg', cat:'Ração', forn:'f1', preco:124.50, qtd:8, data:'2026-05-10', obs:'', historico:[{data:'2026-05-10',preco:124.50,forn:'f1'}] },
+    { id:'p3', nome:'Antipulgas Frontline Plus', cat:'Saúde', forn:'f3', preco:68.00, qtd:20, data:'2026-06-01', obs:'Caixas com 3 pipetas', historico:[{data:'2026-06-01',preco:68.00,forn:'f3'},{data:'2026-03-10',preco:64.00,forn:'f3'}] },
+    { id:'p4', nome:'Areia higiênica 4kg', cat:'Higiene', forn:'f2', preco:22.90, qtd:25, data:'2026-04-15', obs:'', historico:[{data:'2026-04-15',preco:22.90,forn:'f2'}] },
+    { id:'p5', nome:'Shampoo pet neutro 500ml', cat:'Higiene', forn:'f2', preco:18.00, qtd:15, data:'2026-04-15', obs:'', historico:[{data:'2026-04-15',preco:18.00,forn:'f2'}] },
+    { id:'p6', nome:'Coleira antipulgas M', cat:'Acessórios', forn:'f2', preco:45.00, qtd:10, data:'2026-04-15', obs:'', historico:[{data:'2026-04-15',preco:45.00,forn:'f2'}] },
+  ];
+}
+
+function save(key, data) { try { localStorage.setItem(key, JSON.stringify(data)); } catch(e){} }
+function load(key) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
+
+function loadData() {
+  produtos = load(SK_PROD) || getDemoData();
+  fornecedores = load(SK_FORN) || getDemoForn();
+  renderTudo();
+}
+
+function getCats() { return [...new Set(produtos.map(p=>p.cat).filter(Boolean))].sort(); }
+function getFornNome(id) { const f = fornecedores.find(x=>x.id===id); return f ? f.nome : '—'; }
+
+function renderTudo() { renderCats(); renderProdutos(); renderFornecedores(); renderPedido(); popularSelectForn(); }
+
+function renderCats() {
+  const row = document.getElementById('tag-cats');
+  row.innerHTML = `<button class="tag ${catAtiva===''?'active':''}" onclick="filtrarCat(this,'')">Todos</button>`;
+  getCats().forEach(c => { row.innerHTML += `<button class="tag ${catAtiva===c?'active':''}" onclick="filtrarCat(this,'${c}')">${c}</button>`; });
+}
+
+function filtrarCat(el, cat) {
+  catAtiva = cat;
+  document.querySelectorAll('.tag').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderProdutos();
+}
+
+function filtrarProdutos(q) { renderProdutos(q); }
+
+function renderProdutos(q='') {
+  const lista = document.getElementById('lista-produtos');
+  let ps = produtos.filter(p => (!catAtiva || p.cat===catAtiva) && (!q || p.nome.toLowerCase().includes(q.toLowerCase()) || (p.cat||'').toLowerCase().includes(q.toLowerCase())));
+  if (!ps.length) { lista.innerHTML = `<div class="empty-state"><div class="empty-icon"><i class="ti ti-package-off"></i></div>Nenhum produto encontrado.</div>`; return; }
+  lista.innerHTML = ps.map(p => {
+    const d = p.data ? new Date(p.data+'T12:00:00').toLocaleDateString('pt-BR') : '—';
+    return `<div class="card" onclick="verProduto('${p.id}')">
+      <div class="card-header"><span class="card-title">${p.nome}</span><span class="badge badge-cat">${p.cat||'—'}</span></div>
+      <div class="card-meta">
+        <div><div class="meta-item">Último preço</div><div class="meta-val">R$ ${Number(p.preco||0).toFixed(2)}</div></div>
+        <div><div class="meta-item">Última compra</div><div class="meta-val">${d}</div></div>
+        <div><div class="meta-item">Estoque</div><div class="meta-val">${p.qtd||0} un</div></div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:#aaa"><i class="ti ti-building-store" style="font-size:13px;vertical-align:-1px;margin-right:4px"></i>${getFornNome(p.forn)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderFornecedores(q='') {
+  const lista = document.getElementById('lista-fornecedores');
+  let fs = fornecedores.filter(f => !q || f.nome.toLowerCase().includes(q.toLowerCase()) || (f.vendedor||'').toLowerCase().includes(q.toLowerCase()));
+  if (!fs.length) { lista.innerHTML = `<div class="empty-state"><div class="empty-icon"><i class="ti ti-building-off"></i></div>Nenhum fornecedor.</div>`; return; }
+  lista.innerHTML = fs.map(f => {
+    const ini = f.nome.split(' ').slice(0,2).map(x=>x[0]).join('').toUpperCase();
+    const total = (f.historico||[]).reduce((a,h)=>a+Number(h.valor||0),0);
+    const ult = (f.historico||[]).length ? new Date((f.historico[f.historico.length-1].data||'')+'T12:00:00').toLocaleDateString('pt-BR') : '—';
+    return `<div class="forn-card" onclick="verFornecedor('${f.id}')">
+      <div class="forn-header">
+        <div class="forn-avatar">${ini}</div>
+        <div><div class="forn-name">${f.nome}</div><div class="forn-vendedor"><i class="ti ti-user" style="font-size:12px;vertical-align:-1px;margin-right:3px"></i>${f.vendedor||'—'}</div></div>
+      </div>
+      <div class="forn-meta">
+        <div><div class="meta-item">WhatsApp</div><div class="meta-val" style="font-size:12px">${f.wpp||'—'}</div></div>
+        <div><div class="meta-item">Última compra</div><div class="meta-val" style="font-size:12px">${ult}</div></div>
+        <div><div class="meta-item">Total comprado</div><div class="meta-val" style="font-size:12px">R$ ${total.toFixed(2)}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filtrarFornecedores(q) { renderFornecedores(q); }
+
+function popularSelectForn() {
+  const sel = document.getElementById('prod-forn');
+  if (!sel) return;
+  sel.innerHTML = `<option value="">— Selecionar —</option>` + fornecedores.map(f=>`<option value="${f.id}">${f.nome}</option>`).join('');
+}
+
+function verProduto(id) {
+  const p = produtos.find(x=>x.id===id); if (!p) return;
+  detProdId = id;
+  document.getElementById('det-nome').textContent = p.nome;
+  const d = p.data ? new Date(p.data+'T12:00:00').toLocaleDateString('pt-BR') : '—';
+  const hist = (p.historico||[]).slice().reverse().map(h=>`<div class="hist-item"><div class="hist-top"><span class="hist-date">${h.data?new Date(h.data+'T12:00:00').toLocaleDateString('pt-BR'):'—'}</span><span class="hist-price">R$ ${Number(h.preco||0).toFixed(2)}</span></div><div class="hist-note">${getFornNome(h.forn)}</div></div>`).join('');
+  document.getElementById('det-conteudo').innerHTML = `
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-label">Último preço</div><div class="stat-val">R$ ${Number(p.preco||0).toFixed(2)}</div></div>
+      <div class="stat-card"><div class="stat-label">Estoque</div><div class="stat-val">${p.qtd||0} un</div></div>
+    </div>
+    <div style="margin-bottom:12px"><span class="badge badge-cat">${p.cat||'—'}</span> <span style="font-size:13px;color:#999;margin-left:6px"><i class="ti ti-building-store" style="font-size:13px;vertical-align:-1px;margin-right:4px"></i>${getFornNome(p.forn)}</span></div>
+    <div style="font-size:13px;color:#aaa;margin-bottom:18px">Última compra: ${d}${p.obs?` • ${p.obs}`:''}</div>
+    <div class="section-title">Histórico de compras</div>
+    ${hist||'<p style="font-size:13px;color:#aaa">Sem histórico ainda.</p>'}`;
+  abrirModal('modal-detalhe');
+}
+
+function verFornecedor(id) {
+  const f = fornecedores.find(x=>x.id===id); if (!f) return;
+  detFornId = id;
+  document.getElementById('det-forn-nome').textContent = f.nome;
+  const prods = produtos.filter(p=>p.forn===id);
+  const hist = (f.historico||[]).slice().reverse().map(h=>`<div class="hist-item"><div class="hist-top"><span class="hist-date">${h.data?new Date(h.data+'T12:00:00').toLocaleDateString('pt-BR'):'—'}</span><span class="hist-price">R$ ${Number(h.valor||0).toFixed(2)}</span></div><div class="hist-note">${h.nota||''}</div></div>`).join('');
+  document.getElementById('det-forn-conteudo').innerHTML = `
+    <div style="font-size:14px;color:#555;margin-bottom:16px;line-height:1.8">
+      ${f.wpp?`<div><i class="ti ti-brand-whatsapp" style="color:#25D366;margin-right:6px;vertical-align:-2px"></i>${f.wpp}</div>`:''}
+      ${f.tel?`<div><i class="ti ti-phone" style="margin-right:6px;vertical-align:-2px"></i>${f.tel}</div>`:''}
+      ${f.email?`<div><i class="ti ti-mail" style="margin-right:6px;vertical-align:-2px"></i>${f.email}</div>`:''}
+      ${f.cnpj?`<div><i class="ti ti-id-badge" style="margin-right:6px;vertical-align:-2px"></i>${f.cnpj}</div>`:''}
+      ${f.obs?`<div style="margin-top:10px;padding:10px;background:#f5f5f0;border-radius:10px;font-size:13px">${f.obs}</div>`:''}
+    </div>
+    <div class="section-title">Produtos (${prods.length})</div>
+    ${prods.map(p=>`<div style="padding:7px 0;font-size:13px;border-bottom:1px solid #f5f5f5">${p.nome} <span style="color:#aaa;font-size:12px">• R$ ${Number(p.preco||0).toFixed(2)}</span></div>`).join('')||'<p style="font-size:13px;color:#aaa">Nenhum produto vinculado.</p>'}
+    <div class="section-title" style="margin-top:16px">Histórico de compras</div>
+    ${hist||'<p style="font-size:13px;color:#aaa">Sem histórico.</p>'}`;
+  abrirModal('modal-det-forn');
+}
+
+function editarProdutoAtual() { fecharModal('modal-detalhe'); abrirModalProduto(detProdId); }
+function pedirConfirmacaoExclusao() {
+  document.getElementById('excluir-confirmacao').style.display = 'block';
+  document.getElementById('btn-excluir').style.display = 'none';
+}
+function cancelarExclusao() {
+  document.getElementById('excluir-confirmacao').style.display = 'none';
+  document.getElementById('btn-excluir').style.display = 'block';
+}
+function confirmarExclusao() {
+  produtos = produtos.filter(p=>p.id!==detProdId);
+  save(SK_PROD, produtos); fecharModal('modal-detalhe'); renderProdutos(); toast('Produto excluído');
+  document.getElementById('excluir-confirmacao').style.display = 'none';
+  document.getElementById('btn-excluir').style.display = 'block';
+}
+function editarFornecedorAtual() { fecharModal('modal-det-forn'); abrirModalFornecedor(detFornId); }
+
+function abrirModalProduto(id) {
+  popularSelectForn(); prodEditId = id || null;
+  const p = id ? produtos.find(x=>x.id===id) : null;
+  document.getElementById('modal-prod-titulo').textContent = p ? 'Editar produto' : 'Novo produto';
+  document.getElementById('prod-nome').value = p?.nome||'';
+  document.getElementById('prod-cat').value = p?.cat||'';
+  document.getElementById('prod-forn').value = p?.forn||'';
+  document.getElementById('prod-preco').value = p?.preco||'';
+  document.getElementById('prod-qtd').value = p?.qtd||'';
+  document.getElementById('prod-data').value = p?.data||new Date().toISOString().split('T')[0];
+  document.getElementById('prod-obs').value = p?.obs||'';
+  abrirModal('modal-produto');
+}
+
+function abrirModalFornecedor(id) {
+  fornEditId = id || null;
+  const f = id ? fornecedores.find(x=>x.id===id) : null;
+  document.getElementById('modal-forn-titulo').textContent = f ? 'Editar fornecedor' : 'Novo fornecedor';
+  ['nome','vendedor','wpp','tel','email','cnpj','obs'].forEach(k => { document.getElementById('forn-'+k).value = f?.[k]||''; });
+  abrirModal('modal-fornecedor');
+}
+
+function salvarProduto() {
+  const nome = document.getElementById('prod-nome').value.trim();
+  if (!nome) { alert('Informe o nome do produto.'); return; }
+  const preco = parseFloat(document.getElementById('prod-preco').value)||0;
+  const data = document.getElementById('prod-data').value;
+  const forn = document.getElementById('prod-forn').value;
+  const cat = document.getElementById('prod-cat').value.trim();
+  const qtd = parseInt(document.getElementById('prod-qtd').value)||0;
+  const obs = document.getElementById('prod-obs').value.trim();
+  if (prodEditId) {
+    const p = produtos.find(x=>x.id===prodEditId);
+    if (p) {
+      if (preco !== p.preco || data !== p.data) { if (!p.historico) p.historico=[]; p.historico.push({data,preco,forn}); }
+      Object.assign(p, {nome,cat,forn,preco,qtd,data,obs});
+    }
+  } else {
+    produtos.push({ id:uid(), nome, cat, forn, preco, qtd, data, obs, historico: preco?[{data,preco,forn}]:[] });
+  }
+  save(SK_PROD, produtos); fecharModal('modal-produto'); renderTudo(); toast('Produto salvo!');
+}
+
+function salvarFornecedor() {
+  const nome = document.getElementById('forn-nome').value.trim();
+  if (!nome) { alert('Informe o nome do fornecedor.'); return; }
+  const campos = ['vendedor','wpp','tel','email','cnpj','obs'];
+  const vals = Object.fromEntries(campos.map(k=>[k, document.getElementById('forn-'+k).value.trim()]));
+  if (fornEditId) {
+    const f = fornecedores.find(x=>x.id===fornEditId);
+    if (f) Object.assign(f, {nome, ...vals});
+  } else {
+    fornecedores.push({ id:uid(), nome, ...vals, historico:[] });
+  }
+  save(SK_FORN, fornecedores); fecharModal('modal-fornecedor'); renderTudo(); toast('Fornecedor salvo!');
+}
+
+async function processarNota(input) {
+  const file = input.files[0]; if (!file) return;
+  document.getElementById('loading-nota').classList.add('show');
+  document.getElementById('ai-result').classList.remove('show');
+  try {
+    const base64 = await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result.split(',')[1]); r.onerror=rej; r.readAsDataURL(file); });
+    const isPDF = file.type==='application/pdf';
+    const prompt = `Você é um assistente especializado em leitura de notas fiscais brasileiras para uma petshop.
+Analise esta nota fiscal e extraia as informações em formato JSON puro, sem markdown.
+Retorne SOMENTE um objeto JSON com esta estrutura:
+{"fornecedor":"Nome do fornecedor/empresa emitente","cnpj_forn":"CNPJ","data":"YYYY-MM-DD","numero_nf":"Número da NF","valor_total":0.00,"produtos":[{"nome":"Nome","quantidade":0,"preco_unitario":0.00,"categoria_sugerida":"Ração|Saúde|Higiene|Acessórios|Petisco|Outro"}]}
+Se não conseguir ler algum campo, use null.`;
+    const body = isPDF
+      ? { model:'claude-sonnet-4-6', max_tokens:1000, messages:[{role:'user',content:[{type:'document',source:{type:'base64',media_type:'application/pdf',data:base64}},{type:'text',text:prompt}]}] }
+      : { model:'claude-sonnet-4-6', max_tokens:1000, messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:file.type,data:base64}},{type:'text',text:prompt}]}] };
+    const resp = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d = await resp.json();
+    const txt = d.content?.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+    notaDados = JSON.parse(txt);
+    mostrarDadosNota(notaDados);
+  } catch(e) { alert('Não foi possível ler a nota. Tente novamente ou adicione manualmente.'); console.error(e); }
+  document.getElementById('loading-nota').classList.remove('show');
+  input.value='';
+}
+
+function mostrarDadosNota(d) {
+  const prods = (d.produtos||[]).map(p=>`<div style="font-size:12px;padding:5px 0;border-bottom:1px solid #9FE1CB"><b>${p.nome||'—'}</b> — ${p.quantidade||1} un × R$ ${Number(p.preco_unitario||0).toFixed(2)}</div>`).join('');
+  document.getElementById('ai-campos').innerHTML = `
+    <div class="ai-field"><b>Fornecedor:</b> ${d.fornecedor||'—'}</div>
+    <div class="ai-field"><b>CNPJ:</b> ${d.cnpj_forn||'—'}</div>
+    <div class="ai-field"><b>Data:</b> ${d.data?new Date(d.data+'T12:00:00').toLocaleDateString('pt-BR'):'—'}</div>
+    <div class="ai-field"><b>NF nº:</b> ${d.numero_nf||'—'} &nbsp;|&nbsp; <b>Total:</b> R$ ${Number(d.valor_total||0).toFixed(2)}</div>
+    <div style="margin-top:10px;font-size:12px;font-weight:600;color:#0F6E56;margin-bottom:4px">${(d.produtos||[]).length} produtos encontrados:</div>${prods}`;
+  document.getElementById('ai-result').classList.add('show');
+}
+
+async function confirmarNota() {
+  if (!notaDados) return;
+  const d = notaDados;
+  let fornId = null;
+  const nomeN = (d.fornecedor||'').toLowerCase().trim();
+  const fEx = fornecedores.find(f=>f.nome.toLowerCase().includes(nomeN)||nomeN.includes(f.nome.toLowerCase()));
+  if (fEx) {
+    fornId = fEx.id;
+    if (d.cnpj_forn && !fEx.cnpj) fEx.cnpj = d.cnpj_forn;
+    if (!fEx.historico) fEx.historico=[];
+    fEx.historico.push({data:d.data||new Date().toISOString().split('T')[0],valor:d.valor_total||0,nota:`NF-${d.numero_nf||'?'}`});
+    save(SK_FORN, fornecedores);
+  } else if (d.fornecedor) {
+    const novo = {id:uid(),nome:d.fornecedor,vendedor:'',wpp:'',tel:'',email:'',cnpj:d.cnpj_forn||'',obs:'',historico:[{data:d.data||new Date().toISOString().split('T')[0],valor:d.valor_total||0,nota:`NF-${d.numero_nf||'?'}`}]};
+    fornecedores.push(novo); fornId=novo.id; save(SK_FORN, fornecedores);
+  }
+  for (const item of (d.produtos||[])) {
+    const nomeP = (item.nome||'').toLowerCase().trim();
+    const pEx = produtos.find(p=>p.nome.toLowerCase().includes(nomeP)||nomeP.includes(p.nome.toLowerCase()));
+    if (pEx) {
+      if (!pEx.historico) pEx.historico=[];
+      pEx.historico.push({data:d.data||new Date().toISOString().split('T')[0],preco:item.preco_unitario||0,forn:fornId||pEx.forn});
+      pEx.preco=item.preco_unitario||pEx.preco; pEx.data=d.data||pEx.data;
+      if (fornId) pEx.forn=fornId;
+    } else {
+      produtos.push({id:uid(),nome:item.nome||'Produto sem nome',cat:item.categoria_sugerida||'Outro',forn:fornId||'',preco:item.preco_unitario||0,qtd:item.quantidade||0,data:d.data||new Date().toISOString().split('T')[0],obs:'',historico:[{data:d.data||new Date().toISOString().split('T')[0],preco:item.preco_unitario||0,forn:fornId||''}]});
+    }
+  }
+  save(SK_PROD, produtos);
+  document.getElementById('ai-result').classList.remove('show');
+  notaDados=null; renderTudo(); toast(`✅ ${(d.produtos||[]).length} produto(s) atualizados!`); showTab('produtos');
+}
+
+function editarNota() {
+  if (!notaDados) return;
+  const d = notaDados; popularSelectForn();
+  document.getElementById('prod-nome').value = (d.produtos&&d.produtos[0])?d.produtos[0].nome:'';
+  document.getElementById('prod-cat').value = (d.produtos&&d.produtos[0])?d.produtos[0].categoria_sugerida||'':'';
+  document.getElementById('prod-preco').value = (d.produtos&&d.produtos[0])?d.produtos[0].preco_unitario||'':'';
+  document.getElementById('prod-data').value = d.data||new Date().toISOString().split('T')[0];
+  abrirModal('modal-produto');
+}
+
+function renderPedido(q='') {
+  const lista = document.getElementById('lista-pedido');
+  let ps = produtos.filter(p=>!q||p.nome.toLowerCase().includes(q.toLowerCase()));
+  if (!ps.length) { lista.innerHTML=`<div class="empty-state"><div class="empty-icon"><i class="ti ti-shopping-cart-off"></i></div>Nenhum produto.</div>`; return; }
+  lista.innerHTML = ps.map(p=>{
+    const sel=pedidoSel[p.id]||false, qty=pedidoQtds[p.id]||1;
+    return `<div class="pedido-item">
+      <input type="checkbox" class="pedido-check" ${sel?'checked':''} onchange="togglePedido('${p.id}',this.checked)">
+      <div class="pedido-info"><div class="pedido-name">${p.nome}</div><div class="pedido-forn">${getFornNome(p.forn)} • R$ ${Number(p.preco||0).toFixed(2)}</div></div>
+      <div class="pedido-qty">
+        <button class="qty-btn" onclick="changeQty('${p.id}',-1)">−</button>
+        <span class="qty-val" id="qty-${p.id}">${qty}</span>
+        <button class="qty-btn" onclick="changeQty('${p.id}',1)">+</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filtrarPedido(q) { renderPedido(q); }
+function togglePedido(id,checked) { pedidoSel[id]=checked; }
+function changeQty(id,delta) { pedidoQtds[id]=Math.max(1,(pedidoQtds[id]||1)+delta); const el=document.getElementById('qty-'+id); if(el) el.textContent=pedidoQtds[id]; }
+
+function gerarPedido() {
+  const sel = produtos.filter(p=>pedidoSel[p.id]);
+  if (!sel.length) { alert('Selecione ao menos um produto.'); return; }
+  const porForn={};
+  sel.forEach(p=>{ const fid=p.forn||'__'; if(!porForn[fid]) porForn[fid]=[]; porForn[fid].push(p); });
+  let txt=`🐾 *PEDIDO — Casa Pet do Rafa*\n${new Date().toLocaleDateString('pt-BR')}\n\n`;
+  Object.entries(porForn).forEach(([fid,ps])=>{
+    const f=fornecedores.find(x=>x.id===fid);
+    txt+=f?`📦 *${f.nome}*${f.vendedor?` (${f.vendedor})`:''}\n`:`📦 *Sem fornecedor*\n`;
+    ps.forEach(p=>{ const q=pedidoQtds[p.id]||1; txt+=`• ${p.nome} — *${q} un*\n  └ Últ. preço: R$ ${Number(p.preco||0).toFixed(2)}\n`; });
+    if(f?.wpp) txt+=`📱 ${f.wpp}\n`;
+    txt+='\n';
+  });
+  txt+=`_Gerado pelo app Casa Pet do Rafa_`;
+  const box=document.getElementById('wpp-box'); box.textContent=txt; box.classList.add('show');
+  document.getElementById('btn-wpp').style.display='flex';
+}
+
+function copiarPedido() {
+  const txt=document.getElementById('wpp-box').textContent;
+  navigator.clipboard.writeText(txt).then(()=>toast('✅ Lista copiada!')).catch(()=>{
+    const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); toast('✅ Lista copiada!');
+  });
+}
+
+function showTab(tab) {
+  ['produtos','fornecedores','nota','pedido'].forEach(t=>{ document.getElementById('tab-'+t).style.display=t===tab?'':'none'; });
+  document.querySelectorAll('.nav-tab').forEach((el,i)=>{ el.classList.toggle('active',i===['produtos','fornecedores','nota','pedido'].indexOf(tab)); });
+  document.getElementById('fab-btn').style.display=tab==='nota'?'none':'flex';
+  if(tab==='pedido') renderPedido();
+}
+
+function fabAction() {
+  const tabs=['produtos','fornecedores','nota','pedido'];
+  const ativo=tabs.find(t=>document.getElementById('tab-'+t).style.display!=='none');
+  if(ativo==='produtos') abrirModalProduto();
+  else if(ativo==='fornecedores') abrirModalFornecedor();
+  else if(ativo==='pedido') gerarPedido();
+}
+
+function abrirModal(id) { document.getElementById(id).classList.add('open'); }
+function fecharModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(el=>{ el.addEventListener('click',e=>{ if(e.target===el) el.classList.remove('open'); }); });
+
+loadData();
+</script>
+</body>
+</html>
